@@ -125,8 +125,12 @@ struct ReleaseRow: View {
                     Text(repo.from)
                     Image(systemName: "arrow.right").font(.system(size: 10, weight: .bold))
                     Text(repo.to)
-                    StepDots(total: min(repo.count, 8), done: min(repo.count, 8), color: Theme.lime)
-                    Text(repo.count == 1 ? "1 change" : "\(repo.count) changes")
+                    StepDots(total: min(repo.count, 8), done: min(repo.ready ?? repo.count, 8), color: Theme.lime)
+                    if let ready = repo.ready {
+                        Text(repo.count > ready ? "\(ready) ready · \(repo.count - ready) to test" : "\(ready) ready")
+                    } else {
+                        Text(repo.count == 1 ? "1 change" : "\(repo.count) changes")
+                    }
                 }
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Theme.muted)

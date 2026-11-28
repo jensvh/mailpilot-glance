@@ -119,11 +119,23 @@ struct ReleaseSheet: View {
             HStack(spacing: 6) {
                 Image(systemName: "point.3.connected.trianglepath.dotted")
                 Text(plan.ahead == 1 ? "1 commit" : "\(plan.ahead) commits")
-                Text("· everything on \(plan.from)")
+                Text((plan.stays ?? 0) > 0 ? "· only what was accepted" : "· everything on \(plan.from)")
             }
             .font(.system(size: 12, weight: .medium))
             .foregroundStyle(Theme.faint)
             .padding(.top, 10)
+            if let stays = plan.stays, stays > 0 {
+                HStack(spacing: 6) {
+                    Image(systemName: "testtube.2")
+                    Text(stays == 1 ? "1 stays on \(plan.from)" : "\(stays) stay on \(plan.from)")
+                    if let held = plan.held, held > 0 {
+                        Text("· \(held) wait for another")
+                    }
+                }
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(Theme.amber)
+                .padding(.top, 4)
+            }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 6)

@@ -4,11 +4,13 @@ import SwiftUI
 /// or MailPilot: the screenshots it takes are how this app is looked at before it is installed. None of it is real.
 @MainActor
 enum DemoData {
-    static let screens = ["board", "recent", "run", "card", "release", "compose", "followup", "duty", "pair", "empty", "settings", "legacy"]
+    static let screens = ["board", "recent", "run", "accept", "card", "release", "compose", "followup", "duty", "pair", "empty", "settings", "legacy"]
 
     private static let askingRun = "6f1c2d8e-0000-4000-8000-000000000001"
     private static let questionRun = "6f1c2d8e-0000-4000-8000-000000000002"
     private static let openRun = "6f1c2d8e-0000-4000-8000-000000000005"
+    /// A change on dev to test there and accept.
+    private static let acceptRun = "6f1c2d8e-0000-4000-8000-000000000009"
     private static let atlas = "7a000000-0000-4000-8000-000000000001"
 
     // MARK: The screen to draw
@@ -61,6 +63,7 @@ enum DemoData {
         switch screen {
         case "recent": return BoardView(recentOpen: true)
         case "run": return BoardView(opening: .run(openRun))
+        case "accept": return BoardView(opening: .run(acceptRun))
         case "card": return BoardView(opening: .run(questionRun))
         case "release": return BoardView(opening: .release("acme/atlas>main"), plan: plan)
         case "compose":
@@ -120,12 +123,15 @@ enum DemoData {
                 run("6f1c2d8e-0000-4000-8000-000000000007", "Supplier filter on orders", "feature", "Cinder", 265, nil, "acme/cinder", "review", "draft",
                     branch: "feat/supplier-filter", commits: 2, files: 4, plus: 96, minus: 4, pr: 12, tests: false,
                     model: "Sonnet", effort: "medium", ago: 86_400, can: ["prompt"], off: ["merge"]),
-                run("6f1c2d8e-0000-4000-8000-000000000008", "The login timeout", "bug", "Atlas", 20, "🧪", "acme/atlas", "dev", "dev",
+                run("6f1c2d8e-0000-4000-8000-000000000008", "The login timeout", "bug", "Atlas", 20, "🧪", "acme/atlas", "dev", "ready",
                     branch: "fix/login-timeout", commits: 1, files: 2, plus: 14, minus: 6, pr: 52, tests: true,
-                    model: "Sonnet", effort: "medium", ago: 20_000),
-                run("6f1c2d8e-0000-4000-8000-000000000009", "Quick actions on the home page", "feature", "Atlas", 20, "🧪", "acme/atlas", "dev", "dev",
+                    model: "Sonnet", effort: "medium", ago: 20_000, off: ["reject"]),
+                run(acceptRun, "Quick actions on the home page", "feature", "Atlas", 20, "🧪", "acme/atlas", "accept", "accept",
                     branch: "feat/quick-actions", commits: 4, files: 9, plus: 210, minus: 41, pr: 50, tests: true,
-                    model: "Opus", effort: "high", ago: 90_000),
+                    model: "Opus", effort: "high", ago: 90_000, note: "Home shows three quick actions instead of seven.", can: ["accept", "reject"]),
+                run("6f1c2d8e-0000-4000-8000-00000000000d", "Supplier names in the export", "bug", "Atlas", 20, "🧪", "acme/atlas", "accept", "rejected",
+                    branch: "fix/export-names", commits: 1, files: 3, plus: 22, minus: 9, pr: 53, tests: true,
+                    model: "Sonnet", effort: "medium", ago: 7_200, note: "Names with an accent still come out garbled.", can: ["accept"]),
                 run("6f1c2d8e-0000-4000-8000-00000000000a", "Week numbers in the planner", "feature", "Borealis", 150, "🌿", "acme/borealis", "done", "live",
                     branch: "feat/week-numbers", commits: 2, files: 5, plus: 64, minus: 12, pr: 49, tests: true,
                     model: "Sonnet", effort: "medium", ago: 30_000),
@@ -137,8 +143,8 @@ enum DemoData {
                     note: "The clone failed: repository not found.", can: ["retry"]),
             ],
             repos: [
-                BoardRepo(repo: "acme/atlas", project: "Atlas", hue: 20, emoji: "🧪", from: "dev", to: "main", count: 2, can: true, busy: nil),
-                BoardRepo(repo: "acme/borealis", project: "Borealis", hue: 150, emoji: "🌿", from: "dev", to: "main", count: 1, can: false, busy: nil),
+                BoardRepo(repo: "acme/atlas", project: "Atlas", hue: 20, emoji: "🧪", from: "dev", to: "main", count: 3, can: true, busy: nil, ready: 1),
+                BoardRepo(repo: "acme/borealis", project: "Borealis", hue: 150, emoji: "🌿", from: "dev", to: "main", count: 1, can: false, busy: nil, ready: 0),
             ],
             waiting: [permission, question])
     }
@@ -171,7 +177,7 @@ enum DemoData {
                 PlanChange(title: "The login timeout", n: 52, kind: "fix"),
                 PlanChange(title: "Bump the linter", n: nil, kind: "other"),
             ],
-            more: 0, version: "9f8e7d6c")
+            more: 0, version: "9f8e7d6c", stays: 2, held: 0)
     }
 
     /// One run, with everything it doesn't have left out.

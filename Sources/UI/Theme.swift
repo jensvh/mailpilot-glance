@@ -57,17 +57,19 @@ struct LaneLook {
     static let you = LaneLook(key: "you", name: "Needs you", icon: "bell.badge.fill", color: Theme.amber)
     static let working = LaneLook(key: "working", name: "Working", icon: "bolt.fill", color: Theme.cyan)
     static let review = LaneLook(key: "review", name: "Review", icon: "arrow.triangle.pull", color: Theme.violet)
-    static let dev = LaneLook(key: "dev", name: "In dev", icon: "shippingbox.fill", color: Theme.lime)
+    static let accept = LaneLook(key: "accept", name: "Test on dev", icon: "testtube.2", color: Theme.amber)
+    static let dev = LaneLook(key: "dev", name: "Ready", icon: "checkmark.seal.fill", color: Theme.lime)
     static let recent = LaneLook(key: "recent", name: "Recent", icon: "clock", color: Theme.muted)
 
-    /// The four that count: a chip each at the top.
-    static let chips = [you, working, review, dev]
+    /// The five that count: a chip each at the top.
+    static let chips = [you, working, review, accept, dev]
 
     static func of(_ lane: String) -> LaneLook {
         switch lane {
         case "you": return you
         case "working": return working
         case "review": return review
+        case "accept": return accept
         case "dev": return dev
         default: return recent
         }
@@ -97,6 +99,11 @@ struct StageLook {
         case "pr": return StageLook(label: "PR open", icon: "arrow.triangle.pull", color: Theme.violet)
         case "draft": return StageLook(label: "Draft PR", icon: "pencil.circle", color: Theme.violet)
         case "conflicts": return StageLook(label: "Conflicts", icon: "exclamationmark.triangle.fill", color: Theme.amber)
+        case "accept": return StageLook(label: "Test on dev", icon: "testtube.2", color: Theme.amber)
+        case "rejected": return StageLook(label: "Rejected", icon: "xmark.circle.fill", color: Theme.red)
+        case "fixing": return StageLook(label: "Being fixed", icon: "wrench.and.screwdriver.fill", color: Theme.violet)
+        case "ready": return StageLook(label: "Accepted", icon: "checkmark.seal.fill", color: Theme.lime)
+        case "withdrawn": return StageLook(label: "Taken out", icon: "arrow.uturn.backward.circle", color: Theme.muted)
         case "dev": return StageLook(label: "In dev", icon: "arrow.triangle.merge", color: Theme.lime)
         case "merged": return StageLook(label: "Merged", icon: "arrow.triangle.merge", color: Theme.lime)
         case "live": return StageLook(label: "Live", icon: "checkmark.seal.fill", color: Theme.lime)
@@ -109,7 +116,7 @@ struct StageLook {
         }
     }
 
-    /// Where a code run is on its way from code to main: how many of the five steps are behind it, and whether the
+    /// Where a code run is on its way from code to main: how many of the six steps are behind it, and whether the
     /// next one is under way. Nil for what left the way (failed, stopped) and for a job.
     static func step(_ stage: String) -> (done: Int, active: Bool)? {
         switch stage {
@@ -118,9 +125,11 @@ struct StageLook {
         case "publishing": return (2, true)
         case "branch": return (2, false)
         case "pr", "draft", "conflicts": return (2, true)
-        case "dev": return (3, true)
+        case "dev", "accept", "fixing": return (4, true)
+        case "rejected": return (4, false)
+        case "ready": return (5, true)
         case "merged": return (4, false)
-        case "live": return (5, false)
+        case "live": return (6, false)
         default: return nil
         }
     }

@@ -130,11 +130,11 @@ struct StepDots: View {
     }
 }
 
-/// A code run's way from code to main: five steps joined by a line, with where it is now.
+/// A code run's way from code to main: six steps joined by a line, with where it is now. "accept" is the test on dev.
 struct Track: View {
     var stage: String
 
-    private static let steps = ["code", "test", "PR", "dev", "main"]
+    private static let steps = ["code", "test", "PR", "dev", "accept", "main"]
 
     var body: some View {
         let at = StageLook.step(stage)

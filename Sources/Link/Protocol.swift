@@ -133,7 +133,7 @@ struct BoardRun: Decodable, Equatable, Identifiable {
     var emoji: String?
     /// "owner/name"; none for a job.
     var repo: String?
-    /// "you", "working", "review", "dev", "done" or "stopped". Kept as a string, so a new one still draws.
+    /// "you", "working", "review", "accept" (to test on dev), "dev" (accepted, ready for main), "done" or "stopped". Kept as a string, so a new one still draws.
     var lane: String
     /// One word for what it is at ("coding", "pr", "conflicts", …): an icon and a colour here.
     var stage: String
@@ -154,7 +154,7 @@ struct BoardRun: Decodable, Equatable, Identifiable {
     var note: String?
     /// An action asked from a phone is under way: "merging".
     var busy: String?
-    /// What can be done to it now: "prompt", "publish", "merge", "resolve", "stop", "retry".
+    /// What can be done to it now: "prompt", "publish", "merge", "resolve", "stop", "retry", "accept", "reject".
     var can: [String]
     /// What it would allow, but is switched off in MailPilot.
     var off: [String]?
@@ -168,9 +168,11 @@ struct BoardRepo: Decodable, Equatable, Identifiable {
     var from: String
     var to: String
     var count: Int
-    /// A release can be asked from here; false when that is switched off in MailPilot.
+    /// A release can be asked from here: something is accepted, and it isn't switched off in MailPilot.
     var can: Bool
     var busy: String?
+    /// How many of the changes on dev are accepted: what a release takes. None from a MailPilot before Acceptance.
+    var ready: Int?
 
     var id: String { repo + ">" + to }
 }
@@ -232,8 +234,12 @@ struct ReleasePlan: Decodable, Equatable {
     var changes: [PlanChange]
     /// Changes beyond the ones listed.
     var more: Int
-    /// Sent back with the release: it is refused when dev moved since.
+    /// Sent back with the release: it is refused when dev, main or an acceptance changed since.
     var version: String
+    /// Changes on dev that stay there: not accepted yet, rejected, or waiting for one of those.
+    var stays: Int?
+    /// Of those, accepted ones that can't go without a change that stays.
+    var held: Int?
 }
 
 struct PlanChange: Decodable, Equatable {

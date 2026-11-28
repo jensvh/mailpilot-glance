@@ -15,6 +15,9 @@ struct RunSheet: View {
     /// The ask this sheet sent last, to show its answer when it went wrong.
     @State private var asked: String?
     @State private var askedAction: String?
+    /// Saying what doesn't work on dev, before the rejection goes.
+    @State private var rejecting = false
+    @State private var rejectNote = ""
 
     private var run: BoardRun { store.run(opened.id) ?? opened }
 
@@ -187,9 +190,68 @@ struct RunSheet: View {
             } else if run.isOff("merge") {
                 offNote("Merging from the phone is off.")
             }
+            acceptance
             if plain.contains(where: { run.isOff($0) }) {
                 offNote("Some of this is off: MailPilot, Glasses, From the phone.")
             }
+        }
+    }
+
+    /// Acceptance: tried on dev, it works (accept) or it doesn't (reject, with what is wrong).
+    @ViewBuilder
+    private var acceptance: some View {
+        if rejecting {
+            VStack(alignment: .leading, spacing: 8) {
+                TextField("What doesn't work on \(run.base ?? "dev")?", text: $rejectNote, axis: .vertical)
+                    .lineLimit(2...5)
+                    .font(.system(size: 15))
+                    .padding(12)
+                    .background(RoundedRectangle(cornerRadius: Theme.radiusSmall, style: .continuous).fill(Theme.panel))
+                HStack(spacing: 8) {
+                    Button { rejecting = false } label: {
+                        Text("Cancel").font(.system(size: 14, weight: .semibold)).frame(maxWidth: .infinity).padding(.vertical, 13)
+                            .foregroundStyle(Theme.muted)
+                            .background(RoundedRectangle(cornerRadius: Theme.radiusSmall, style: .continuous).fill(Theme.panel))
+                    }
+                    .buttonStyle(.plain)
+                    Button {
+                        let note = rejectNote.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !note.isEmpty else { return }
+                        askedAction = "reject"
+                        asked = store.act("reject", on: run, words: note)
+                        rejecting = false
+                        rejectNote = ""
+                    } label: {
+                        Label("Reject", systemImage: "xmark.circle.fill").font(.system(size: 14, weight: .semibold)).frame(maxWidth: .infinity).padding(.vertical, 13)
+                            .foregroundStyle(Theme.red)
+                            .background(RoundedRectangle(cornerRadius: Theme.radiusSmall, style: .continuous).fill(Theme.red.opacity(0.14)))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(rejectNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        } else if run.allows("accept") || run.allows("reject") {
+            HStack(spacing: 8) {
+                if run.allows("reject") {
+                    Button { rejecting = true } label: {
+                        Label("Doesn't work", systemImage: "xmark").font(.system(size: 14, weight: .semibold)).frame(maxWidth: .infinity).padding(.vertical, 13)
+                            .foregroundStyle(Theme.text)
+                            .background(RoundedRectangle(cornerRadius: Theme.radiusSmall, style: .continuous).fill(Theme.panel))
+                    }
+                    .buttonStyle(.plain)
+                }
+                if run.allows("accept") {
+                    Button { send("accept") } label: {
+                        Label("Accept", systemImage: "checkmark.seal.fill").font(.system(size: 14, weight: .semibold)).frame(maxWidth: .infinity).padding(.vertical, 13)
+                            .foregroundStyle(Theme.bg)
+                            .background(RoundedRectangle(cornerRadius: Theme.radiusSmall, style: .continuous).fill(Theme.lime))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Accept: it works on \(run.base ?? "dev")")
+                }
+            }
+        } else if run.isOff("accept") || run.isOff("reject") {
+            offNote("Accepting from the phone is off.")
         }
     }
 
@@ -237,6 +299,8 @@ struct RunSheet: View {
         case "resolving", "resolve": return "Resolving the conflicts…"
         case "starting", "retry": return "Starting again…"
         case "stop": return "Stopping…"
+        case "accepting", "accept": return "Accepting…"
+        case "rejecting", "reject": return "Rejecting…"
         default: return "Working…"
         }
     }

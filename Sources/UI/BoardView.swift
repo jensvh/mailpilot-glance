@@ -226,7 +226,8 @@ struct BoardView: View {
 
     private var needsYou: Int { store.runs(in: "you").count + store.looseCards.count }
 
-    private var inDev: Int { store.repos.reduce(0) { $0 + $1.count } }
+    /// Accepted on dev, ready for main: the runs a release takes (a MailPilot before Acceptance counts every change on dev).
+    private var inDev: Int { store.runs(in: "dev").isEmpty ? store.repos.reduce(0) { $0 + ($1.ready ?? $1.count) } : store.runs(in: "dev").count }
 
     private func count(_ lane: String) -> Int {
         switch lane {
@@ -252,7 +253,7 @@ struct BoardView: View {
     @ViewBuilder
     private var lanes: some View {
         let recent = store.runs.filter { $0.lane == "done" || $0.lane == "stopped" }
-        let quiet = needsYou == 0 && store.runs(in: "working").isEmpty && store.runs(in: "review").isEmpty && store.repos.isEmpty
+        let quiet = needsYou == 0 && store.runs(in: "working").isEmpty && store.runs(in: "review").isEmpty && store.runs(in: "accept").isEmpty && store.repos.isEmpty
 
         if shows("you"), needsYou > 0 {
             LaneHeader(look: .you, count: needsYou)
@@ -278,10 +279,20 @@ struct BoardView: View {
             }
         }
 
+        if shows("accept"), !store.runs(in: "accept").isEmpty {
+            LaneHeader(look: .accept, count: store.runs(in: "accept").count)
+            ForEach(store.runs(in: "accept")) { run in
+                RunRow(run: run) { route = .run(run.id) }
+            }
+        }
+
         if shows("dev"), !store.repos.isEmpty {
             LaneHeader(look: .dev, count: inDev)
             ForEach(store.repos) { repo in
                 ReleaseRow(repo: repo) { route = .release(repo.id) }
+            }
+            ForEach(store.runs(in: "dev")) { run in
+                RunRow(run: run) { route = .run(run.id) }
             }
         }
 

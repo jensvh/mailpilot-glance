@@ -46,7 +46,10 @@ let mine: [String: [LensUp]] = [
                 .runAct(id: "r-4", action: "prompt", run: "6f1c2d8e-0000-4000-8000-000000000003", words: "Make the buttons larger.", model: "opus", effort: "high"),
                 .runAct(id: "r-5", action: "new", words: "Add a filter by supplier.", project: "7a000000-0000-4000-8000-000000000001", kind: "feature"),
                 .runAct(id: "r-3", action: "plan", repo: "acme/app"),
-                .runAct(id: "r-6", action: "release", repo: "acme/app", version: "9f8e7d6c")],
+                .runAct(id: "r-6", action: "release", repo: "acme/app", version: "9f8e7d6c"),
+                .runAct(id: "r-7", action: "accept", run: "6f1c2d8e-0000-4000-8000-000000000004", version: "1a2b3c4d"),
+                .runAct(id: "r-8", action: "accept", run: "6f1c2d8e-0000-4000-8000-000000000006", version: "9c0d1e2f", words: "undo"),
+                .runAct(id: "r-9", action: "reject", run: "6f1c2d8e-0000-4000-8000-000000000004", version: "1a2b3c4d", words: "The buttons overlap on a phone.")],
 ]
 var boards: [RunBoard] = []
 var choices: [BoardChoices] = []
@@ -153,7 +156,7 @@ if configs.count == 2 {
 }
 
 // The board of runs, field by field.
-check(boards.count == 2, "down board: both read")
+check(boards.count == 3, "down board: all three read")
 if let board = boards.first {
     check(board.version == "abcdef012345" && board.acts == ["new"], "board: version, what can be asked of it")
     check(board.runs.count == 2 && board.repos.count == 1 && board.waiting.count == 1, "board: two runs, a repo, a card")
@@ -175,9 +178,18 @@ if let board = boards.first {
     }
     check(board.waiting.first?.id == "ask:req-1" && board.waiting.first?.options.count == 2, "board: the card that waits")
 }
-if boards.count == 2 {
+if boards.count == 3 {
     check(boards[1].runs.isEmpty && boards[1].acts.isEmpty && boards[1].waiting.isEmpty, "down board: an empty one")
+    // Acceptance: to test on dev, rejected with what is wrong, accepted and ready; the release takes the ready one.
+    let accept = boards[2]
+    check(accept.runs.map(\.lane) == ["accept", "accept", "dev"] && accept.runs.map(\.stage) == ["accept", "rejected", "ready"], "acceptance board: lanes and stages")
+    if accept.runs.count == 3 {
+        check(accept.runs[0].can == ["accept", "reject"] && accept.runs[1].can == ["accept"] && accept.runs[2].can.isEmpty && accept.runs[2].off == ["reject"], "acceptance board: what each allows")
+        check(accept.runs[1].note == "It still logs you out after a minute.", "acceptance board: what is wrong")
+    }
+    check(accept.repos.first?.count == 3 && accept.repos.first?.ready == 1 && accept.repos.first?.can == true, "acceptance board: three on dev, one ready")
 }
+check(boards.first?.repos.first?.ready == nil, "repo: no ready count from a MailPilot before Acceptance")
 
 check(choices.count == 1, "down choices: read")
 if let some = choices.first {
@@ -188,8 +200,12 @@ if let some = choices.first {
     check(some.models.count == 2 && !some.models[1].thinking && some.models[1].source == "Azure · North" && some.models[1].tier == 3, "choices: a model of your own")
 }
 
-check(runDones.count == 3, "down run-done: all read")
-if runDones.count == 3 {
+check(runDones.count == 4, "down run-done: all read")
+if runDones.count == 4, let selective = runDones[3].plan {
+    check(selective.ahead == 1 && selective.stays == 2 && selective.held == 1 && selective.version == "2b3c4d5e", "plan: what goes, what stays, what is held")
+    check(selective.changes == [PlanChange(title: "Week numbers in the planner", n: 58, kind: "feature")], "plan: only what was accepted")
+}
+if runDones.count == 4 {
     check(runDones[0] == RunDone(id: "r-1", ok: true, text: "Merged into dev", run: "6f1c2d8e-0000-4000-8000-000000000003", plan: nil), "run-done: merged")
     check(!runDones[1].ok && runDones[1].text == "It changed since you looked. Look again." && runDones[1].run == nil, "run-done: refused")
     if let plan = runDones[2].plan {

@@ -137,7 +137,7 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
           xcrun simctl install "$UDID" "$APP"
           mkdir -p screens
-          for s in board recent run card release compose followup duty pair empty settings legacy; do
+          for s in board recent run accept card release compose followup duty pair empty settings legacy; do
             xcrun simctl launch --terminate-running-process "$UDID" io.github.jensvh.mailpilot.glance.demo -demo "$s"
             sleep 6
             xcrun simctl io "$UDID" screenshot "screens/$s.png"
