@@ -189,7 +189,8 @@ if boards.count == 3 {
     }
     check(accept.repos.first?.count == 3 && accept.repos.first?.ready == 1 && accept.repos.first?.can == true, "acceptance board: three on dev, one ready")
 }
-check(boards.first?.repos.first?.ready == nil, "repo: no ready count from a MailPilot before Acceptance")
+let older = try? JSONDecoder().decode(BoardRepo.self, from: Data(#"{"repo":"acme/app","hue":20,"from":"dev","to":"main","count":3,"can":true}"#.utf8))
+check(older != nil && older?.ready == nil, "repo: no ready count from a MailPilot before Acceptance")
 
 check(choices.count == 1, "down choices: read")
 if let some = choices.first {
