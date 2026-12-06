@@ -1,0 +1,79 @@
+name: Android build
+
+# Checks, pictures and the installable app, on Linux. The link checks run against the same vectors MailPilot's own
+# code made (tools/interop/vectors.json), so the two sides agree on keys and field names. The screens are drawn on
+# the JVM (Robolectric + Roborazzi) from the demo data: no emulator, no phone. The APK is signed with the key kept in
+# this repository's secrets, so every build installs over the last one.
+
+on:
+  push:
+    paths: ['android/**', 'tools/interop/**', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**', 'tools/interop/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: MailPilot Glance
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Check the link with MailPilot, the answers and the rest
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-reports
+          path: android/app/build/reports/tests
+
+      - name: Draw the screens
+        run: ./gradlew --no-daemon :app:recordRoborazziDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: screens
+          path: android/app/build/outputs/roborazzi
+          if-no-files-found: error
+
+      # The key never touches the repository: it is written to the runner's temp folder for this build only.
+      - name: Unpack the signing key
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE: ${{ secrets.GLANCE_KEYSTORE }}
+          PASSWORD: ${{ secrets.GLANCE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then echo "No signing key in the secrets: the APK stays unsigned."; exit 0; fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/glance.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=glance\nkeyPassword=%s\n' "$RUNNER_TEMP/glance.jks" "$PASSWORD" "$PASSWORD" > "$RUNNER_TEMP/signing.properties"
+          echo "GLANCE_SIGNING=$RUNNER_TEMP/signing.properties" >> "$GITHUB_ENV"
+      - name: Build the app
+        run: ./gradlew --no-daemon :app:assembleRelease
+      - name: Name the APK
+        run: |
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          cp "$apk" MailPilotGlance.apk
+          ls -l MailPilotGlance.apk
+      - name: Forget the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/glance.jks" "$RUNNER_TEMP/signing.properties"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: MailPilotGlance
+          path: android/MailPilotGlance.apk
+          if-no-files-found: error

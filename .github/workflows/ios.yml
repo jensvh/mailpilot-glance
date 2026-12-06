@@ -1,13 +1,15 @@
-name: iPhone build
+name: iPhone build (no longer worked on)
 
+# The iPhone app is no longer worked on: MailPilot Glance is an Android app now
+# (android/, android.yml). This workflow stays for the record and runs only when
+# started by hand.
+#
 # There is no Mac in this project. This workflow is the compiler: it turns the
 # Swift sources into an unsigned .ipa, which is then signed and installed from
-# Windows with your own Apple ID (see README.md). Nothing secret is in this
-# repository or in what it builds: the app gets its keys when it is paired.
+# Windows with your own Apple ID. Nothing secret is in this repository or in
+# what it builds: the app gets its keys when it is paired.
 
 on:
-  push:
-    paths: ['Sources/**', 'tools/**', 'project.yml', '.github/workflows/ios.yml']
   workflow_dispatch:
 
 permissions:

@@ -24,3 +24,13 @@ build-out/
 Demo-Info.plist
 Sources/Assets.xcassets/AppIcon.appiconset/icon.png
 screens/
+
+# Android: made by the build and the build container
+android/out/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+*.apk
+*.jks
+*.keystore
+signing.properties

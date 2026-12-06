@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ground">#FF0B0C10</color>
+    <color name="violet">#FFA899FA</color>
+    <color name="amber">#FFF5BF5C</color>
+    <color name="cyan">#FF5ECCF2</color>
+    <color name="lime">#FF9EE373</color>
+</resources>
