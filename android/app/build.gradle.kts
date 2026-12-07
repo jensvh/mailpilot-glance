@@ -48,6 +48,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Phones are 64-bit ARM: the toolkit's native code for the other three processors (~12 MB) stays out.
+            // The debug APK keeps them all, so it still runs in an emulator.
+            ndk { abiFilters += "arm64-v8a" }
             if (signing != null) signingConfig = signingConfigs.getByName("release")
         }
     }
