@@ -24,6 +24,7 @@ rm -rf "$out" && mkdir -p "$out"
 [ -d app/build/reports ] && cp -r app/build/reports "$out/" || true
 [ -d app/build/test-results ] && cp -r app/build/test-results "$out/" || true
 [ -d app/build/outputs/apk ] && cp -r app/build/outputs/apk "$out/apk" || true
+[ -d app/build/outputs/mapping ] && cp -r app/build/outputs/mapping "$out/mapping" || true
 [ -d app/build/outputs/roborazzi ] && cp -r app/build/outputs/roborazzi "$out/screens" || true
 # A new wrapper is copied back once, so it can be committed.
 if [ ! -f /src/android/gradlew ]; then

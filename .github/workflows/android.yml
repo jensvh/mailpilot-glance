@@ -75,5 +75,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: MailPilotGlance
-          path: android/MailPilotGlance.apk
+          path: |
+            android/MailPilotGlance.apk
+            android/app/build/outputs/mapping/release/mapping.txt
           if-no-files-found: error
