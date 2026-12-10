@@ -24,7 +24,9 @@ android {
         applicationId = "io.github.jensvh.mailpilot.glance"
         minSdk = 31
         targetSdk = 36
-        versionCode = 4
+        // CI builds count up with the workflow run, so each one installs over the last; the +1000 keeps them above
+        // the hand-set number that local builds still use.
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.let { 1000 + it } ?: 4
         versionName = "0.4.0"
         // Device Access Toolkit: in Developer Mode no Meta app id or client token is needed.
         manifestPlaceholders["mwdat_application_id"] = "0"
